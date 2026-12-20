@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>九州异界 · 四大陆帝国版（2D 像素客户端）</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部帝国资源与天数总控栏 -->
+  <header class="topbar">
+    <div class="brand">⚔️ 九州异界 · 四大陆帝国版</div>
+    <div class="res-strip" id="resStrip"></div>
+    <div class="time-controls">
+      <button onclick="UI.stepDays(1)">+1天</button>
+      <button onclick="UI.stepDays(7)">+1周(领贡)</button>
+      <button onclick="UI.stepDays(30)">+1月(月结粮)</button>
+      <button id="autoDayBtn" class="ok" onclick="UI.toggleAutoDay()">▶ 自动流逝</button>
+    </div>
+  </header>
+
+  <!-- 主城与四大主题大陆随时切换导航栏 + 存档与周目控制 -->
+  <nav class="nav-tabs">
+    <div class="nav-group">
+      <button data-nav="city" class="active-tab" onclick="UI.navCity()">🏯 玩家主城 (4+1分区)</button>
+      <button data-nav="east" onclick="UI.navMap('east')">🗺️ 东境诸国 (1-50)</button>
+      <button data-nav="west" onclick="UI.navMap('west')">🏰 西境诸王国 (51-100)</button>
+      <button data-nav="abyss" onclick="UI.navMap('abyss')">🌋 暗渊大陆 (101-150)</button>
+      <button data-nav="sky" onclick="UI.navMap('sky')">☁️ 失落天域 (151-200)</button>
+    </div>
+    <div class="nav-group">
+      <button onclick="UI.exportSave()">导出存档</button>
+      <button onclick="UI.importSave()">导入存档</button>
+      <button class="primary" onclick="UI.newCycle()">开启新周目</button>
+      <button class="danger" onclick="UI.resetSave()">重开新档</button>
+    </div>
+  </nav>
+
+  <!-- 30天远征行军进度条 & 敌将决斗挑战书横幅 -->
+  <section class="alert-bar" id="alertBar"></section>
+
+  <!-- 核心游戏工作台：左侧 960x540 像素沙盘/战场画布 + 右侧分区/城池交互面板 -->
+  <main class="workspace">
+    <div class="stage-box">
+      <div class="stage-header">
+        <strong id="stageTitle">🏯 玩家主城</strong>
+        <span id="statusToast" style="color:#e5b85c;font-size:12px;">准备就绪</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="960" height="540"></canvas>
+      </div>
+    </div>
+
+    <aside class="side-panel" id="sidePanel"></aside>
+  </main>
+
+  <!-- 底部动态江湖公告栏 & 实时战斗战报 -->
+  <section class="bottom-deck">
+    <div>
+      <div class="panel-title" style="margin-bottom:5px;">📜 世界江湖公告栏（AI势力名将决斗/混斗 · 野怪异兽 · 挑战书）</div>
+      <div class="log-box" id="annBox"></div>
+    </div>
+    <div>
+      <div class="panel-title" style="margin-bottom:5px;">⚡ 实时战况与操作日志</div>
+      <div class="log-box" id="battleLogBox"></div>
+    </div>
+  </section>
+
+  <!-- 纯离线模块加载（无需服务器，双击 index.html 或放入 Android APK WebView 即可直接运行） -->
+  <script src="engine.js"></script>
+  <script src="data.js"></script>
+  <script>
+    window.module = { exports: {} };
+    window.require = function (path) {
+      if (path.indexOf('engine') >= 0) return window.RealmArena;
+      if (path.indexOf('data') >= 0) return window.RealmData;
+      throw new Error('Unknown module: ' + path);
+    };
+  </script>
+  <script src="world.js"></script>
+  <script>
+    window.RealmWorld = window.module.exports;
+    try { delete window.module; delete window.require; } catch (_) {}
+  </script>
+  <script src="pixel_sprites.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+/* 九州异界 · 复古 2D 像素客户端样式表（纯离线零依赖） */
+:root {
+  --bg-dark: #141119;
+  --bg-panel: #211c27;
+  --bg-card: #2c2535;
+  --bg-hover: #3a3146;
+  --border-gold: #b89552;
+  --border-dim: #4c4059;
+  --text-main: #f2eadc;
+  --text-muted: #b3a7c2;
+  --accent: #e5b85c;
+  --danger: #e25d5d;
+  --ok: #65c47c;
+  /* 五色装备品阶色：白 / 蓝 / 紫 / 金 / 红 */
+  --r1: #d8dce3;
+  --r2: #4da6ff;
+  --r3: #c266ff;
+  --r4: #ffb938;
+  --r5: #ff4242;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: "Microsoft YaHei", "PingFang SC", monospace, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  user-select: none;
+  overflow-x: hidden;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* 顶部帝国资源与时间总控栏 */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, #2a2233, #1b1622);
+  border-bottom: 2px solid var(--border-gold);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.brand {
+  font-size: 16px;
+  font-weight: bold;
+  color: var(--accent);
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.res-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.res-pill {
+  background: #14101a;
+  border: 1px solid var(--border-dim);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.res-pill b { color: var(--accent); margin-left: 3px; }
+.res-pill.rare b { color: #d68fff; }
+.res-pill.myth b { color: #ff7b54; }
+
+.time-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* 像素风按钮 */
+button, select {
+  background: #352c40;
+  color: var(--text-main);
+  border: 2px solid #6b597d;
+  border-bottom-color: #3f334b;
+  border-right-color: #3f334b;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: transform 0.05s, background 0.12s;
+}
+button:hover { background: #463a55; border-color: var(--border-gold); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: 0.42; cursor: not-allowed; }
+button.primary {
+  background: #7d5822;
+  border-color: #e2b766;
+  border-bottom-color: #543a13;
+  color: #fff8e7;
+  font-weight: bold;
+}
+button.primary:hover { background: #966a29; }
+button.danger {
+  background: #6e2626;
+  border-color: #e26d6d;
+}
+button.ok {
+  background: #245c36;
+  border-color: #69d186;
+}
+button.active-tab {
+  background: var(--border-gold);
+  color: #19130c;
+  border-color: #ffe29e;
+  font-weight: bold;
+}
+
+/* 主导航条（主城 / 四大陆随时切换 / 存档） */
+.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #1b1721;
+  border-bottom: 1px solid var(--border-dim);
+}
+.nav-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* 行军进度与决斗申请横幅 */
+.alert-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 14px;
+  background: #281e29;
+  border-bottom: 1px solid #593d54;
+  align-items: center;
+}
+.alert-bar:empty { display: none; }
+.alert-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: #1b131c;
+  border: 1px solid var(--accent);
+}
+.alert-item.challenge { border-color: var(--r5); background: #2b1418; }
+
+/* 主体布局：左侧像素大画布舞台 + 右侧管理/详情面板 */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(580px, 976px) minmax(320px, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+@media (max-width: 1120px) {
+  .workspace { grid-template-columns: 1fr; }
+}
+
+.stage-box {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-gold);
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.stage-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 2px 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0d0b10;
+  border: 2px solid #3c324a;
+  overflow: hidden;
+  cursor: pointer;
+}
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* 右侧交互面板与卡片 */
+.side-panel {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 10px;
+  max-height: 640px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-title {
+  font-size: 15px;
+  font-weight: bold;
+  color: var(--accent);
+  border-bottom: 1px solid var(--border-dim);
+  padding-bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-dim);
+  border-radius: 5px;
+  padding: 8px 10px;
+}
+.card:hover { border-color: #7c6a91; }
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+.card-meta {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
+
+/* 五色装备品阶发光边框与文字 */
+.rarity-1 { color: var(--r1); border-color: #8b9099 !important; }
+.rarity-2 { color: var(--r2); border-color: #367ec7 !important; box-shadow: inset 0 0 6px rgba(77,166,255,0.2); }
+.rarity-3 { color: var(--r3); border-color: #9642cc !important; box-shadow: inset 0 0 8px rgba(194,102,255,0.28); }
+.rarity-4 { color: var(--r4); border-color: #d49219 !important; box-shadow: inset 0 0 10px rgba(255,185,56,0.34); }
+.rarity-5 {
+  color: var(--r5);
+  border-color: #ff4242 !important;
+  box-shadow: 0 0 8px rgba(255, 66, 66, 0.42), inset 0 0 10px rgba(255, 66, 66, 0.32);
+}
+
+.badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  border: 1px solid currentColor;
+  margin-right: 4px;
+}
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  margin-top: 5px;
+}
+.gear-slot {
+  background: #191520;
+  border: 1px solid var(--border-dim);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+.gear-slot select {
+  max-width: 128px;
+  padding: 2px 4px;
+  font-size: 11px;
+}
+
+/* 农田可视化田块网格 */
+.farm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+.plot-tile {
+  padding: 8px 4px;
+  text-align: center;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: bold;
+  border: 2px solid #6b5a38;
+  background: #3d3320;
+}
+.plot-tile.paddy {
+  border-color: #4aa37d;
+  background: #1d4237;
+  color: #b7f5d8;
+}
+
+/* 底部动态江湖公告栏与战报区 */
+.bottom-deck {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 14px 16px;
+  max-width: 1560px;
+  margin: 0 auto;
+}
+@media (max-width: 900px) {
+  .bottom-deck { grid-template-columns: 1fr; }
+}
+.log-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-dim);
+  border-radius: 6px;
+  padding: 8px 10px;
+  height: 170px;
+  overflow-y: auto;
+}
+.log-line {
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed #322a3d;
+  color: #ddd3e8;
+}
+.log-line.ai { color: #9cd4ff; }
+.log-line.challenge { color: #ff9c9c; font-weight: bold; }
+.log-line.wild { color: #9ef0b6; }
+
+/* 弹窗遮罩 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--bg-panel);
+  border: 2px solid var(--border-gold);
+  border-radius: 8px;
+  padding: 14px;
+  max-width: 680px;
+  width: 100%;
+  max-height: 86vh;
+  overflow-y: auto;
+  box-shadow: 0 12px 36px rgba(0,0,0,0.8);
+}
