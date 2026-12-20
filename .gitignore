@@ -1,0 +1,10 @@
+*.apk
+*.aab
+*.p12
+*.keystore
+*.jks
+.env
+upload/
+mod_work/
+__pycache__/
+*.pyc
